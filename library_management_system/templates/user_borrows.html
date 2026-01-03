@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 我的借阅</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="container">
+            <h1>图书馆管理系统</h1>
+            <div class="nav">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('book_manage') }}">图书管理</a>
+                <a href="{{ url_for('user_borrows') }}">我的借阅</a>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('user_manage') }}">用户管理</a>
+                    <a href="{{ url_for('borrow_stats') }}">借阅统计</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 消息提示 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 我的借阅记录 -->
+        <div class="card">
+            <h2>我的借阅记录</h2>
+            {% if records %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>记录ID</th>
+                        <th>图书名称</th>
+                        <th>作者</th>
+                        <th>借阅时间</th>
+                        <th>归还时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.book.book_name }}</td>
+                        <td>{{ record.book.author }}</td>
+                        <td>{{ record.borrow_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ record.return_time.strftime('%Y-%m-%d %H:%M') if record.return_time else '未归还' }}</td>
+                        <td>
+                            {% if record.status == 'borrowed' %}
+                                <span style="color: #dc3545;">未归还</span>
+                            {% else %}
+                                <span style="color: #28a745;">已归还</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.status == 'borrowed' %}
+                                <a href="{{ url_for('book_return', record_id=record.id) }}" class="btn" style="padding: 5px 10px; font-size: 12px;">归还</a>
+                            {% else %}
+                                <span style="color: #999; font-size: 12px;">无需操作</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 20px; color: #666;">暂无借阅记录</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

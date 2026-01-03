@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 图书管理</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="container">
+            <h1>图书馆管理系统</h1>
+            <div class="nav">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('book_manage') }}">图书管理</a>
+                <a href="{{ url_for('user_borrows') }}">我的借阅</a>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('user_manage') }}">用户管理</a>
+                    <a href="{{ url_for('borrow_stats') }}">借阅统计</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 消息提示 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 图书查询 -->
+        <div class="card">
+            <h2>图书查询</h2>
+            <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" name="keyword" value="{{ keyword }}" placeholder="输入书名/作者/ISBN/分类查询" style="flex: 1; min-width: 200px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                <button type="submit" class="btn">查询</button>
+                <a href="{{ url_for('book_manage') }}" class="btn btn-secondary">重置</a>
+            </form>
+        </div>
+
+        <!-- 图书入库（仅管理员） -->
+        {% if current_user.role == 'admin' %}
+        <div class="card">
+            <h2>图书入库</h2>
+            <form method="post">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="book_name">书名</label>
+                        <input type="text" id="book_name" name="book_name" required placeholder="请输入书名">
+                    </div>
+                    <div class="form-group">
+                        <label for="author">作者</label>
+                        <input type="text" id="author" name="author" required placeholder="请输入作者">
+                    </div>
+                    <div class="form-group">
+                        <label for="isbn">ISBN</label>
+                        <input type="text" id="isbn" name="isbn" required placeholder="请输入ISBN编号">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <input type="text" id="category" name="category" placeholder="请输入图书分类（选填）">
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">库存数量</label>
+                        <input type="number" id="stock" name="stock" min="1" required placeholder="请输入库存数量">
+                    </div>
+                </div>
+                <button type="submit" class="btn">确认入库</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- 图书列表 -->
+        <div class="card">
+            <h2>图书列表</h2>
+            {% if books %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>ISBN</th>
+                        <th>分类</th>
+                        <th>库存</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>{{ book.id }}</td>
+                        <td>{{ book.book_name }}</td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.isbn }}</td>
+                        <td>{{ book.category or '未分类' }}</td>
+                        <td>{{ book.stock }}</td>
+                        <td>
+                            {% if book.status == 'available' %}
+                                <span style="color: #28a745;">可借阅</span>
+                            {% else %}
+                                <span style="color: #dc3545;">已借出</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if current_user.role == 'user' and book.status == 'available' and book.stock > 0 %}
+                                <a href="{{ url_for('book_borrow', book_id=book.id) }}" class="btn" style="padding: 5px 10px; font-size: 12px;">借阅</a>
+                            {% else %}
+                                <span style="color: #999; font-size: 12px;">不可操作</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 20px; color: #666;">暂无图书数据</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

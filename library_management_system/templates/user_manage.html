@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 用户管理</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="container">
+            <h1>图书馆管理系统</h1>
+            <div class="nav">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('book_manage') }}">图书管理</a>
+                <a href="{{ url_for('user_borrows') }}">我的借阅</a>
+                <a href="{{ url_for('user_manage') }}">用户管理</a>
+                <a href="{{ url_for('borrow_stats') }}">借阅统计</a>
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 消息提示 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 添加用户 -->
+        <div class="card">
+            <h2>添加新用户</h2>
+            <form method="post">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input type="text" id="username" name="username" required placeholder="请输入用户名">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">初始密码</label>
+                        <input type="password" id="password" name="password" required placeholder="请输入初始密码">
+                    </div>
+                    <div class="form-group">
+                        <label for="role">用户角色</label>
+                        <select id="role" name="role" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="user">普通用户</option>
+                            <option value="admin">管理员</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">创建用户</button>
+            </form>
+        </div>
+
+        <!-- 用户列表 -->
+        <div class="card">
+            <h2>用户列表</h2>
+            {% if users %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>用户ID</th>
+                        <th>用户名</th>
+                        <th>用户角色</th>
+                        <th>创建时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ "管理员" if user.role == 'admin' else "普通用户" }}</td>
+                        <td>{{ user.create_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align: center; padding: 20px; color: #666;">暂无用户数据</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

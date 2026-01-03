@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 借阅统计</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="container">
+            <h1>图书馆管理系统</h1>
+            <div class="nav">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('book_manage') }}">图书管理</a>
+                <a href="{{ url_for('user_borrows') }}">我的借阅</a>
+                <a href="{{ url_for('user_manage') }}">用户管理</a>
+                <a href="{{ url_for('borrow_stats') }}">借阅统计</a>
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 消息提示 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 借阅统计 -->
+        <div class="card">
+            <h2>近30天借阅量统计</h2>
+            {% if img_url %}
+                <img src="{{ img_url }}" alt="借阅统计图表" class="stats-img">
+            {% else %}
+                <p style="text-align: center; padding: 20px; color: #666;">暂无统计数据</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

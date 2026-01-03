@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 首页</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 头部导航 -->
+    <div class="header">
+        <div class="container">
+            <h1>图书馆管理系统</h1>
+            <div class="nav">
+                <a href="{{ url_for('index') }}">首页</a>
+                <a href="{{ url_for('book_manage') }}">图书管理</a>
+                <a href="{{ url_for('user_borrows') }}">我的借阅</a>
+                {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('user_manage') }}">用户管理</a>
+                    <a href="{{ url_for('borrow_stats') }}">借阅统计</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 欢迎信息 -->
+        <div class="card">
+            <h2>欢迎 {{ current_user.username }}！</h2>
+            <!-- 修复：使用传递过来的current_time变量 -->
+            <p>当前时间：{{ current_time }}</p>
+            <p>用户角色：{{ "管理员" if current_user.role == 'admin' else "普通用户" }}</p>
+        </div>
+
+        <!-- 统计概览 -->
+        <div class="card">
+            <h2>图书馆概览</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+                    <h3 style="color: #2E86AB; font-size: 32px;">{{ total_books }}</h3>
+                    <p style="color: #666;">总图书数量</p>
+                </div>
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+                    <h3 style="color: #28a745; font-size: 32px;">{{ available_books }}</h3>
+                    <p style="color: #666;">可借阅数量</p>
+                </div>
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+                    <h3 style="color: #dc3545; font-size: 32px;">{{ borrowed_books }}</h3>
+                    <p style="color: #666;">已借出数量</p>
+                </div>
+                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+                    <h3 style="color: #ffc107; font-size: 32px;">{{ total_users }}</h3>
+                    <p style="color: #666;">总用户数量</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
